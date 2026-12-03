@@ -9,7 +9,7 @@ public class AccountManager {
 	
 	public AccountManager() {
 		accounts = new TreeSet<>();
-		accounts.add(new Individual(new User("Kübra", "Özgan", "kubra@hotmail.com", "124768", "24", "Developer", new Date())));
+		accounts.add(new Individual(new User("KÃ¼bra", "Ã–zgan", "kubra@hotmail.com", "124768", "24", "Developer", new Date())));
 		accounts.add(new Individual(new User("Ashley", "Ander", "ash@hotmail.com", "112233", "28", "Teacher", new Date())));
 	}
 	

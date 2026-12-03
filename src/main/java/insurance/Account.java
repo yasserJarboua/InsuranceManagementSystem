@@ -89,25 +89,3 @@ public abstract class Account implements Comparable<Account>{
     	return Objects.equals(user, account.user);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

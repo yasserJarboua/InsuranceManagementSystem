@@ -2,3 +2,11 @@ bin
 .classpath
 .settings
 .project
+
+# Maven
+target/
+
+# IntelliJ
+.idea/
+*.iml
+out/
