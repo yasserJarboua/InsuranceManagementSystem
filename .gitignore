@@ -10,3 +10,6 @@ target/
 .idea/
 *.iml
 out/
+
+# Personal report notes
+docs/report-notes.md
