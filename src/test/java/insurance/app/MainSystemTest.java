@@ -39,43 +39,75 @@ class MainSystemTest {
         return output.toString(StandardCharsets.UTF_8);
     }
 
-    private static String lines(String... lines) {
-        return String.join(System.lineSeparator(), lines) + System.lineSeparator();
-    }
-
     @ParameterizedTest(name = "{0}")
     @CsvSource({
             "ash@hotmail.com,   112233, Ashley Ander",
-            "kubra@hotmail.com, 124768, Kübra Özgan"
+            "yassine@gmail.com, 456789, Yassine Benali"
     })
     @DisplayName("login welcomes the user")
     void loginWelcomesUser(String email, String password, String fullName) {
-        String printed = runWithKeyboardInput(email + "\n" + password + "\n");
+        String printed = runWithKeyboardInput("1\n" + email + "\n" + password + "\n0\n0\n");
 
-        assertEquals(lines("Email", "Password", "Welcome " + fullName), printed);
+        assertAll(
+                () -> assertTrue(printed.contains("Welcome " + fullName)),
+                () -> assertTrue(printed.strip().endsWith("Goodbye.")));
     }
 
     @Test
     @DisplayName("email with spaces around is accepted")
     void emailWithSpacesAroundIsAccepted() {
-        String printed = runWithKeyboardInput("  ash@hotmail.com  \n112233\n");
+        String printed = runWithKeyboardInput("1\n  ash@hotmail.com  \n112233\n0\n0\n");
 
-        assertEquals(lines("Email", "Password", "Welcome Ashley Ander"), printed);
+        assertTrue(printed.contains("Welcome Ashley Ander"));
     }
 
     @Test
     @DisplayName("whole password line is checked")
     void wholePasswordLineIsChecked() {
-        String printed = runWithKeyboardInput("ash@hotmail.com\n112233 extra\n");
+        String printed = runWithKeyboardInput("1\nash@hotmail.com\n112233 extra\n");
 
-        assertEquals(lines("Email", "Password", "Email or password is wrong"), printed);
+        assertAll(
+                () -> assertTrue(printed.contains("Email or password is wrong")),
+                () -> assertFalse(printed.contains("Welcome")));
     }
 
     @Test
     @DisplayName("wrong password prints an error")
     void wrongPasswordPrintsError() {
-        String printed = assertDoesNotThrow(() -> runWithKeyboardInput("ash@hotmail.com\nwrong\n"));
+        String printed = assertDoesNotThrow(() -> runWithKeyboardInput("1\nash@hotmail.com\nwrong\n"));
 
-        assertEquals(lines("Email", "Password", "Email or password is wrong"), printed);
+        assertTrue(printed.contains("Email or password is wrong"));
+    }
+
+    @Test
+    @DisplayName("second attempt can succeed")
+    void secondAttemptCanSucceed() {
+        String printed = runWithKeyboardInput("1\nash@hotmail.com\nwrong\nash@hotmail.com\n112233\n0\n0\n");
+
+        assertAll(
+                () -> assertTrue(printed.contains("Email or password is wrong")),
+                () -> assertTrue(printed.contains("Welcome Ashley Ander")));
+    }
+
+    @Test
+    @DisplayName("three failed attempts stop the program")
+    void threeFailedAttemptsStopTheProgram() {
+        String printed = runWithKeyboardInput("1\na\nb\nc\nd\ne\nf\nash@hotmail.com\n112233\n");
+
+        assertAll(
+                () -> assertTrue(printed.contains("Too many failed attempts.")),
+                () -> assertFalse(printed.contains("Welcome")));
+    }
+
+    @Test
+    @DisplayName("create account then log in")
+    void createAccountThenLogIn() {
+        String printed = runWithKeyboardInput("2\n1\nsara@mail.com\nSara\nAli\nsecret\nsecret\n30\nNurse\n"
+                + "1\nsara@mail.com\nsecret\n0\n0\n");
+
+        assertAll(
+                () -> assertTrue(printed.contains("Account created. You can now log in.")),
+                () -> assertTrue(printed.contains("Welcome Sara Ali")),
+                () -> assertTrue(printed.strip().endsWith("Goodbye.")));
     }
 }

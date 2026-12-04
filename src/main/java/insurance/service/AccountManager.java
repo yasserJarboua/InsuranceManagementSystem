@@ -18,4 +18,16 @@ public class AccountManager {
         account.login(email, password);
         return account;
     }
+
+    public boolean isEmailUsed(String email) {
+        return accounts.findByEmail(email).isPresent();
+    }
+
+    public void createAccount(Account account) throws EmailAlreadyUsedException {
+        Objects.requireNonNull(account, "account");
+        if (isEmailUsed(account.email())) {
+            throw new EmailAlreadyUsedException(account.email());
+        }
+        accounts.save(account);
+    }
 }
