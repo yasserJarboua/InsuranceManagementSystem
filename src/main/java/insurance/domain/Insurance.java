@@ -37,18 +37,22 @@ public abstract class Insurance {
     }
 
     public Date getStart() {
-        return start;
+        return copy(start);
     }
 
     public void setStart(Date start) {
-        this.start = start;
+        this.start = copy(start);
     }
 
     public Date getEnd() {
-        return end;
+        return copy(end);
     }
 
     public void setEnd(Date end) {
-        this.end = end;
+        this.end = copy(end);
+    }
+
+    private static Date copy(Date date) {
+        return date == null ? null : new Date(date.getTime());
     }
 }

@@ -9,15 +9,12 @@ public class User {
 
     private String firstName;
     private String lastName;
-    private String email;
+    private final String email;
     private String password;
     private int age;
     private String job;
     private final List<Address> addressList = new ArrayList<>();
     private Date lastLogin;
-
-    public User() {
-    }
 
     private User(Builder builder) {
         this.firstName = builder.firstName;
@@ -26,7 +23,7 @@ public class User {
         this.password = builder.password;
         this.age = builder.age;
         this.job = builder.job;
-        this.lastLogin = builder.lastLogin;
+        this.lastLogin = copy(builder.lastLogin);
     }
 
     public static Builder builder() {
@@ -55,10 +52,6 @@ public class User {
 
     public String getEmail() {
         return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public String getPassword() {
@@ -90,11 +83,11 @@ public class User {
     }
 
     public Date getLastLogin() {
-        return lastLogin;
+        return copy(lastLogin);
     }
 
     public void setLastLogin(Date lastLogin) {
-        this.lastLogin = lastLogin;
+        this.lastLogin = copy(lastLogin);
     }
 
     void addAddress(Address address) {
@@ -112,6 +105,10 @@ public class User {
         return age;
     }
 
+    private static Date copy(Date date) {
+        return date == null ? null : new Date(date.getTime());
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -120,12 +117,12 @@ public class User {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        return Objects.equals(email, ((User) o).email);
+        return email.equals(((User) o).email);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(email);
+        return email.hashCode();
     }
 
     public static final class Builder {
@@ -177,6 +174,7 @@ public class User {
         }
 
         public User build() {
+            Objects.requireNonNull(email, "email");
             validAge(age);
             return new User(this);
         }

@@ -21,9 +21,9 @@ public class ConsoleApp {
 
     public void run() {
         output.println("Email");
-        String email = input.next();
+        String email = input.nextLine().strip();
         output.println("Password");
-        String password = input.next();
+        String password = input.nextLine();
 
         try {
             Account account = accountManager.login(email, password);

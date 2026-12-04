@@ -57,6 +57,17 @@ class AccountTest {
         assertEquals(Account.AuthenticationStatus.FAIL, account.getStatus());
     }
 
+    @Test
+    @DisplayName("failed login after success sets status FAIL")
+    void failedLoginAfterSuccessSetsStatusFail() throws Exception {
+        Account account = new Individual(user);
+        account.login("ash@hotmail.com", "112233");
+
+        assertThrows(InvalidAuthenticationException.class, () -> account.login("ash@hotmail.com", "wrong"));
+
+        assertEquals(Account.AuthenticationStatus.FAIL, account.getStatus());
+    }
+
     @ParameterizedTest(name = "login({0}, {1})")
     @CsvSource({
             ",                112233",
@@ -72,9 +83,7 @@ class AccountTest {
     static Stream<Arguments> newAccounts() {
         return Stream.of(
                 Arguments.of(Named.of("new Individual(user)", new Individual(TestData.ashley().build()))),
-                Arguments.of(Named.of("new Enterprise(user)", new Enterprise(TestData.ashley().build()))),
-                Arguments.of(Named.of("new Individual()", new Individual())),
-                Arguments.of(Named.of("new Enterprise()", new Enterprise())));
+                Arguments.of(Named.of("new Enterprise(user)", new Enterprise(TestData.ashley().build()))));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -92,11 +101,35 @@ class AccountTest {
     void addInsuranceAddsAndPrices(Account account) {
         Insurance car = TestData.carInsurance(100);
 
-        account.addInsurance(account, car);
+        account.addInsurance(car);
 
         assertAll(
                 () -> assertEquals(1, account.getInsurances().size()),
                 () -> assertEquals(200.0, car.getPrice(), 1e-9));
+    }
+
+    @Test
+    @DisplayName("addInsurance adds only to its own account")
+    void addInsuranceAddsOnlyToItsOwnAccount() {
+        Account account = new Individual(user);
+        Account other = new Individual(TestData.userWithEmail("other@hotmail.com"));
+
+        account.addInsurance(TestData.carInsurance(100));
+
+        assertAll(
+                () -> assertEquals(1, account.getInsurances().size()),
+                () -> assertTrue(other.getInsurances().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("account requires a user")
+    void accountRequiresUser() {
+        Account account = new Individual(user);
+
+        assertAll(
+                () -> assertThrows(NullPointerException.class, () -> new Individual(null)),
+                () -> assertThrows(NullPointerException.class, () -> new Enterprise(null)),
+                () -> assertThrows(NullPointerException.class, () -> account.setUser(null)));
     }
 
     @Test

@@ -12,18 +12,15 @@ public abstract class Account implements Comparable<Account> {
     }
 
     private static final Comparator<Account> ORDER = Comparator
-            .comparing(Account::emailOrNull, Comparator.nullsFirst(Comparator.<String>naturalOrder()))
+            .comparing(Account::email)
             .thenComparing(account -> account.getClass().getName());
 
     private User user;
     private AuthenticationStatus status = AuthenticationStatus.FAIL;
     private final List<Insurance> insurances = new ArrayList<>();
 
-    protected Account() {
-    }
-
     protected Account(User user) {
-        this.user = user;
+        this.user = Objects.requireNonNull(user, "user");
     }
 
     protected abstract Address createAddress(String address);
@@ -33,7 +30,7 @@ public abstract class Account implements Comparable<Account> {
     }
 
     public void setUser(User user) {
-        this.user = user;
+        this.user = Objects.requireNonNull(user, "user");
     }
 
     public AuthenticationStatus getStatus() {
@@ -64,22 +61,18 @@ public abstract class Account implements Comparable<Account> {
         user.removeAddress(address);
     }
 
-    public final void addInsurance(Account account, Insurance insurance) {
+    public final void addInsurance(Insurance insurance) {
         insurance.calculate();
-        account.insurances.add(insurance);
+        insurances.add(insurance);
     }
 
     public final void login(String email, String password) throws InvalidAuthenticationException {
-        boolean valid = email != null && password != null
-                && email.equals(user.getEmail()) && password.equals(user.getPassword());
+        boolean valid = user.getEmail().equals(email) && password != null && password.equals(user.getPassword());
         if (!valid) {
+            status = AuthenticationStatus.FAIL;
             throw new InvalidAuthenticationException("Email or password is wrong");
         }
         status = AuthenticationStatus.SUCCESS;
-    }
-
-    private String emailOrNull() {
-        return user == null ? null : user.getEmail();
     }
 
     @Override
@@ -95,11 +88,11 @@ public abstract class Account implements Comparable<Account> {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        return Objects.equals(user, ((Account) o).user);
+        return user.equals(((Account) o).user);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(user);
+        return user.hashCode();
     }
 }

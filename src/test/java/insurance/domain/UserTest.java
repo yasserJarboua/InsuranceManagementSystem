@@ -2,6 +2,8 @@ package insurance.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Date;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +40,7 @@ class UserTest {
     @Test
     @DisplayName("new user has no addresses")
     void newUserHasNoAddresses() {
-        User user = new User();
+        User user = TestData.ashley().build();
 
         assertTrue(user.getAddressList().isEmpty());
     }
@@ -73,7 +75,7 @@ class UserTest {
     @Test
     @DisplayName("setAge rejects negative age")
     void setAgeRejectsNegativeAge() {
-        User user = new User();
+        User user = TestData.ashley().build();
 
         assertThrows(IllegalArgumentException.class, () -> user.setAge(-1));
     }
@@ -81,15 +83,47 @@ class UserTest {
     @Test
     @DisplayName("setters update user")
     void settersUpdateUser() {
-        User user = new User();
+        User user = TestData.ashley().build();
 
         user.setFirstName("Kübra");
-        user.setEmail("kubra@hotmail.com");
+        user.setPassword("124768");
         user.setAge(24);
 
         assertAll(
                 () -> assertEquals("Kübra", user.getFirstName()),
-                () -> assertEquals("kubra@hotmail.com", user.getEmail()),
+                () -> assertEquals("124768", user.getPassword()),
                 () -> assertEquals(24, user.getAge()));
+    }
+
+    @Test
+    @DisplayName("builder requires email")
+    void builderRequiresEmail() {
+        User.Builder builder = TestData.ashley().email(null);
+
+        assertThrows(NullPointerException.class, builder::build);
+    }
+
+    @Test
+    @DisplayName("last login cannot be changed from outside")
+    void lastLoginCannotBeChangedFromOutside() {
+        Date date = new Date(1000);
+        User user = TestData.ashley().lastLogin(date).build();
+
+        date.setTime(5000);
+        user.getLastLogin().setTime(9000);
+
+        assertEquals(new Date(1000), user.getLastLogin());
+    }
+
+    @Test
+    @DisplayName("setLastLogin copies the date")
+    void setLastLoginCopiesDate() {
+        User user = TestData.ashley().build();
+        Date date = new Date(1000);
+
+        user.setLastLogin(date);
+        date.setTime(5000);
+
+        assertEquals(new Date(1000), user.getLastLogin());
     }
 }

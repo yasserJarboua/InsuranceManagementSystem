@@ -56,6 +56,22 @@ class MainSystemTest {
     }
 
     @Test
+    @DisplayName("email with spaces around is accepted")
+    void emailWithSpacesAroundIsAccepted() {
+        String printed = runWithKeyboardInput("  ash@hotmail.com  \n112233\n");
+
+        assertEquals(lines("Email", "Password", "Welcome Ashley Ander"), printed);
+    }
+
+    @Test
+    @DisplayName("whole password line is checked")
+    void wholePasswordLineIsChecked() {
+        String printed = runWithKeyboardInput("ash@hotmail.com\n112233 extra\n");
+
+        assertEquals(lines("Email", "Password", "Email or password is wrong"), printed);
+    }
+
+    @Test
     @DisplayName("wrong password prints an error")
     void wrongPasswordPrintsError() {
         String printed = assertDoesNotThrow(() -> runWithKeyboardInput("ash@hotmail.com\nwrong\n"));

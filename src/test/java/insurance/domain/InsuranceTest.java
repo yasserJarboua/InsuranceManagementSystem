@@ -103,4 +103,23 @@ class InsuranceTest {
                 () -> assertEquals(start, car.getStart()),
                 () -> assertEquals(end, car.getEnd()));
     }
+
+    @Test
+    @DisplayName("dates cannot be changed from outside")
+    void datesCannotBeChangedFromOutside() {
+        Insurance car = new CarInsurance();
+        Date start = new Date(0);
+        Date end = new Date(1000);
+        car.setStart(start);
+        car.setEnd(end);
+
+        start.setTime(500);
+        end.setTime(500);
+        car.getStart().setTime(700);
+        car.getEnd().setTime(700);
+
+        assertAll(
+                () -> assertEquals(new Date(0), car.getStart()),
+                () -> assertEquals(new Date(1000), car.getEnd()));
+    }
 }
